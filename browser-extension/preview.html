@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>整页截图 · note-todo</title>
+  <link rel="stylesheet" href="preview.css">
+  <script type="module" src="preview.mjs"></script>
+</head>
+<body>
+  <header>
+    <h1><span>note-todo</span> 整页截图</h1>
+    <nav hidden aria-label="截图操作">
+      <button id="zoom" aria-controls="stage" aria-pressed="false">原始尺寸</button>
+      <a id="download" download>
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        下载 PNG
+      </a>
+      <button id="copy">
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></svg>
+        复制图片
+      </button>
+    </nav>
+  </header>
+  <section id="tools" hidden aria-label="分段预览">
+    <div id="pager" hidden>
+      <button id="prev" aria-label="上一张">←</button>
+      <span id="count"></span>
+      <button id="next" aria-label="下一张">→</button>
+    </div>
+    <span id="size"></span>
+    <span id="warning" role="alert"></span>
+  </section>
+  <main id="stage" tabindex="0" aria-label="截图预览">
+    <img hidden alt="网页整页截图">
+    <p id="loading" role="status">正在接收截图…</p>
+  </main>
+  <footer>
+    <span id="message" role="status">预览仅在本页保留。刷新或关闭前请先保存图片。</span>
+    <span>提取文字请在 note-todo 中打开 PNG，或开启剪贴板采集后复制图片。</span>
+  </footer>
+</body>
+</html>

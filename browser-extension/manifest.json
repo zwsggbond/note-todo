@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "note-todo 整页截图",
+  "description": "点击一次截取当前网页。在本地预览、下载 PNG 或复制图片，交给 note-todo 提取文字。",
+  "version": "1.0.0",
+  "minimum_chrome_version": "109",
+  "permissions": ["activeTab", "scripting"],
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png"
+    },
+    "default_title": "截取整页 · 再次点击取消"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      }
+    }
+  }
+}

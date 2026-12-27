@@ -1,0 +1,81 @@
+:root {
+  color-scheme: light dark;
+  --surface: #fff;
+  --back: #eef2f5;
+  --ink: #182832;
+  --muted: #506270;
+  --line: #d2dce1;
+  --green: #106b58;
+  --warning: #9c4511;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #1a242d;
+    --back: #10171e;
+    --ink: #edf4f6;
+    --muted: #b7c7d4;
+    --line: #42515b;
+    --green: #77dfc2;
+    --warning: #ffc18a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, sans-serif;
+}
+header, footer, #tools, nav, #pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header, footer { justify-content: space-between; padding: 14px 24px; }
+h1 { margin: 0; font-size: 17px; font-weight: 600; }
+h1 span { color: var(--green); font-weight: 750; margin-right: 10px; }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 13px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+button:enabled:hover, a:hover { border-color: var(--green); }
+#copy { background: var(--green); color: var(--surface); border-color: transparent; font-weight: 600; }
+#copy:enabled:hover { filter: brightness(1.12); }
+button:disabled { opacity: .5; cursor: default; }
+#tools, footer { color: var(--muted); font-size: 13px; }
+#tools { gap: 16px; padding: 0 24px 12px; font-variant-numeric: tabular-nums; }
+#pager button { padding: 3px 10px; }
+#warning { color: var(--warning); font-weight: 600; }
+#stage {
+  flex: 1;
+  min-height: 100px;
+  overflow: auto;
+  background: var(--back);
+  border-block: 1px solid var(--line);
+  padding: clamp(10px, 2vw, 32px);
+}
+#loading { text-align: center; margin: 15vh auto; }
+img { display: block; margin: auto; max-width: 100%; box-shadow: 0 3px 18px #12192220; }
+img.original { max-width: none; }
+#message { color: var(--green); }
+@media (max-width: 620px) {
+  header, footer { padding: 10px; }
+  #tools { padding: 0 10px 10px; }
+  button, a { padding: 6px 9px; }
+}

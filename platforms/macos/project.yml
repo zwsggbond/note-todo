@@ -1,0 +1,40 @@
+# ClipboardNotes macOS 项目配置
+# 使用 xcodegen 生成 Xcode 项目
+
+name: ClipboardNotes
+options:
+  bundleIdPrefix: com.clipboardnotes
+  deploymentTarget:
+    macOS: "13.0"
+
+targets:
+  ClipboardNotes:
+    type: application
+    platform: macOS
+    sources:
+      - path: ClipboardNotesApp/Sources/ClipboardNotes
+    resources:
+      - path: ClipboardNotesApp/Resources
+    dependencies:
+      - framework: ../vendor/sparkle/Sparkle.framework
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_NAME: note-todo
+        EXECUTABLE_NAME: ClipboardNotes
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipboardnotes.app
+        SWIFT_VERSION: "5.9"
+        CLANG_ENABLE_MODULES: YES
+        SWIFT_INCLUDE_PATHS: $(PROJECT_DIR)/ClipboardNotesApp/Sources/ClipboardNotes/include
+        LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/../../core/target/release
+        OTHER_LDFLAGS: -lclipboard_notes_core
+        INFOPLIST_FILE: ClipboardNotesApp/Resources/Info.plist
+        FRAMEWORK_SEARCH_PATHS: $(PROJECT_DIR)/../vendor/sparkle
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule

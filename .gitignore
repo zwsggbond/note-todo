@@ -1,0 +1,28 @@
+# macOS / IDE
+.DS_Store
+.idea/
+
+# Rust 核心构建产物
+target/
+
+# SwiftPM / Xcode 构建产物
+.build/
+platforms/macos/build/
+*.app/
+
+# xcodegen 由 platforms/macos/project.yml 生成
+platforms/macos/ClipboardNotes.xcodeproj/
+
+# Windows CMake outputs
+platforms/windows/build/
+
+# Downloaded update frameworks and release outputs
+platforms/vendor/
+dist/
+*.private-key
+note-todo-macos-signing/
+*.keychain-db
+*.p12
+*.pfx
+
+__pycache__/

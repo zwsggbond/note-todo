@@ -1,0 +1,4 @@
+module ClipboardNotesCore {
+    header "clipboard_notes.h"
+    export *
+}
