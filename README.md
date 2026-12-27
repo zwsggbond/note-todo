@@ -19,7 +19,7 @@ note-todo 是面向 **macOS 和 Windows** 的本地便签与剪贴板工具。�
 
 | 平台 | 获取方式 | 使用说明 |
 |---|---|---|
-| Windows x64 | [发行页](https://github.com/zwsggbond/note-todo/releases) | 选择 portable.zip，解压到可写目录，保留 WinSparkle.dll 和 ocr 目录，运行 ClipboardNotes.exe |
+| Windows x64 | [构建与下载状态](docs/release-notes/README.md) | 选择 portable.zip，解压到可写目录，保留 WinSparkle.dll 和 ocr 目录，运行 ClipboardNotes.exe |
 | macOS | [从源码构建](#macos) | 当前未提供签名安装包，源码版通过重新编译更新 |
 
 首次安装 Windows 便携版时请解压完整目录。已有版本的用户请先备份数据，退出旧程序，保留数据库和路径配置。旧系列不会自动切换到 0.0.1。
