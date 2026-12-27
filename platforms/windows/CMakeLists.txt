@@ -18,9 +18,11 @@ set(RUST_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust")
 set(RUST_LIB "${RUST_TARGET_DIR}/x86_64-pc-windows-msvc/release/clipboard_notes_core.lib")
 file(GLOB RUST_SOURCES CONFIGURE_DEPENDS "${REPO_ROOT}/core/src/*.rs")
 add_custom_command(OUTPUT "${RUST_LIB}"
+    # Match /MT for Rust and the bundled SQLite C build, including the bridge test.
     COMMAND ${CMAKE_COMMAND} -E env "CARGO_TARGET_DIR=${RUST_TARGET_DIR}"
+        "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-Ctarget-feature=+crt-static"
         ${CARGO_EXECUTABLE} build --locked --release --target x86_64-pc-windows-msvc --manifest-path "${REPO_ROOT}/core/Cargo.toml"
-    DEPENDS ${RUST_SOURCES} "${REPO_ROOT}/core/Cargo.toml" "${REPO_ROOT}/core/Cargo.lock"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" ${RUST_SOURCES} "${REPO_ROOT}/core/Cargo.toml" "${REPO_ROOT}/core/Cargo.lock"
     VERBATIM)
 add_custom_target(rust_core DEPENDS "${RUST_LIB}")
 add_executable(ClipboardNotes WIN32 src/main.cpp src/native_ui.h src/theme.h src/clipboard.h src/settings.h app.manifest)
@@ -36,7 +38,7 @@ add_custom_command(TARGET ClipboardNotes POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WINSPARKLE}/COPYING" "$<TARGET_FILE_DIR:ClipboardNotes>/WinSparkle-LICENSE")
 target_compile_definitions(ClipboardNotes PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_compile_options(ClipboardNotes PRIVATE /W4 /utf-8 /EHsc)
-target_link_libraries(ClipboardNotes PRIVATE "${RUST_LIB}" user32 gdi32 shell32 ole32 advapi32 userenv ws2_32 bcrypt ntdll uuid kernel32 dbghelp gdiplus comctl32 dwmapi crypt32 imm32 shcore)
+target_link_libraries(ClipboardNotes PRIVATE "${RUST_LIB}" synchronization user32 gdi32 shell32 ole32 advapi32 userenv ws2_32 bcrypt ntdll uuid kernel32 dbghelp gdiplus comctl32 dwmapi crypt32 imm32 shcore)
 install(TARGETS ClipboardNotes RUNTIME DESTINATION .)
 install(FILES "${WINSPARKLE}/x64/Release/WinSparkle.dll" DESTINATION .)
 install(DIRECTORY "$<TARGET_FILE_DIR:ClipboardNotes>/ocr" DESTINATION .
@@ -66,7 +68,7 @@ if(BUILD_TESTING)
     add_dependencies(core_bridge_test rust_core)
     target_include_directories(core_bridge_test PRIVATE "${REPO_ROOT}/include")
     target_compile_options(core_bridge_test PRIVATE /W4 /utf-8 /EHsc)
-    target_link_libraries(core_bridge_test PRIVATE "${RUST_LIB}" userenv ws2_32 bcrypt ntdll advapi32 kernel32 dbghelp)
+    target_link_libraries(core_bridge_test PRIVATE "${RUST_LIB}" synchronization userenv ws2_32 bcrypt ntdll advapi32 kernel32 dbghelp)
     add_test(NAME core_bridge COMMAND core_bridge_test)
     add_test(NAME native_ui COMMAND ClipboardNotes --ui-test "${CMAKE_CURRENT_BINARY_DIR}/ui-snapshots")
     set_tests_properties(native_ui PROPERTIES TIMEOUT 90)
