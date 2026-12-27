@@ -20,7 +20,10 @@ note-todo 是面向 **macOS 和 Windows** 的本地便签与剪贴板工具。�
 | 平台 | 获取方式 | 使用说明 |
 |---|---|---|
 | Windows x64 | [Gitee 便携 ZIP](https://gitee.com/zwsdmy/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip) · [GitHub 便携 ZIP](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip) · [安装程序](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-setup.exe) | 便携版需解压到可写目录，保留 WinSparkle.dll 和 ocr 目录，运行 ClipboardNotes.exe |
-| macOS | [从源码构建](#macos) | 当前未提供签名安装包，源码版通过重新编译更新 |
+| macOS · Apple 芯片 | [Gitee PKG](https://gitee.com/zwsdmy/note-todo/releases/download/v0.0.1/note-todo-0.0.1-macos-arm64.pkg) · [GitHub PKG](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-macos-arm64.pkg) | macOS 13 或更高版本，选择 `arm64` 安装包 |
+| macOS · Intel | [Gitee PKG](https://gitee.com/zwsdmy/note-todo/releases/download/v0.0.1/note-todo-0.0.1-macos-x86_64.pkg) · [GitHub PKG](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-macos-x86_64.pkg) | macOS 13 或更高版本，选择 `x86_64` 安装包 |
+
+Mac 社区版使用临时签名，未经 Apple 公证。请先核对 [SHA-256](docs/release-notes/README.md)，确认来源可信。若系统拦截首次安装或启动，可在「系统设置 → 隐私与安全性」中选择「仍要打开」。升级后直接粘贴可能需要重新授权。Mac ZIP 供应用内更新使用。
 
 [Gitee 下载](https://gitee.com/zwsdmy/note-todo/releases/tag/v0.0.1) · [GitHub 发行页](https://github.com/zwsggbond/note-todo/releases/tag/v0.0.1) · [SHA-256 校验值](docs/release-notes/README.md)
 

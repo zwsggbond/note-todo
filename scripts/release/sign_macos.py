@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign and verify installable macOS bundles with a persistent identity.
+"""Sign and verify macOS bundles. Ad-hoc distribution is a separate release mode.
 
 The local config contains a certificate SHA-1 fingerprint, keychain path and
 password-file path. It never enters the client. No identity is created/rotated
@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import fcntl
 import json
 import os
+import plistlib
 from pathlib import Path
 import re
 import subprocess
@@ -95,6 +96,23 @@ def verify_community(app):
     run(['codesign', '--verify', '--strict', '-R', '=' + expected, str(app)])
 
 
+def verify_adhoc(app):
+    """Only accept the release app with working update configuration."""
+    run(['codesign', '--verify', '--deep', '--strict', str(app)])
+    details = run(['codesign', '-d', '--verbose=4', str(app)]).splitlines()
+    if 'Signature=adhoc' not in details or 'Identifier=' + BUNDLE_ID not in details:
+        raise ValueError('Expected an ad-hoc signature with the release identifier')
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    data = config()
+    expected = dict(CFBundleIdentifier=BUNDLE_ID, CFBundleShortVersionString=data['version'],
+                    CFBundleVersion=str(data['build']), SUPublicEDKey=data['public_key'],
+                    SUFeedURL=data['feed_base_url'] + '/macos-arm64.xml')
+    if (any(info.get(k) != v for k, v in expected.items())
+            or info.get('SUEnableAutomaticChecks') is not True
+            or info.get('SUVerifyUpdateBeforeExtraction') is not True):
+        raise ValueError('Incorrect release identity, version, or update configuration')
+
+
 def sign_components(app, options, app_options=()):
     framework = app / 'Contents/Frameworks/Sparkle.framework'
     nested = framework / 'Versions/B'
@@ -121,6 +139,7 @@ def sign(app, config_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app', type=Path)
+    parser.add_argument('--adhoc', action='store_true', help='Community distribution without a certificate')
     parser.add_argument('--config', type=Path,
                         default=Path(os.environ.get('MACOS_SIGNING_CONFIG', str(DEFAULT_CONFIG))))
     action = parser.add_mutually_exclusive_group()
@@ -128,11 +147,18 @@ def main():
     action.add_argument('--verify', action='store_true', help='Check community identity without a private key')
     action.add_argument('--trusted', action='store_true', help='Sign with the configured Developer ID')
     args = parser.parse_args()
+    if args.adhoc and (args.trusted or args.check_config):
+        parser.error('Ad-hoc signing cannot use a certificate mode')
     try:
         if args.check_config:
             signing_settings(args.config.expanduser())
         elif not args.app:
             parser.error('--app is required for signing or verification')
+        elif args.adhoc:
+            app = args.app.resolve()
+            if not args.verify:
+                sign_components(app, ['--sign', '-', '--timestamp=none'])
+            verify_adhoc(app)
         elif args.verify:
             verify_community(args.app.resolve())
         elif args.trusted:

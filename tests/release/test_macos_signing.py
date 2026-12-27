@@ -1,6 +1,7 @@
 import importlib
 import json
 import os
+import plistlib
 from pathlib import Path
 import subprocess
 import sys
@@ -89,6 +90,31 @@ class MacSigningTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'leaf mismatch'):
                 self.signer.verify_community(Path('sample.app'))
             run.assert_called_with(['codesign', '--verify', '--strict', '-R', '=' + expected, 'sample.app'])
+
+    def test_adhoc_distribution_requires_release_identity_and_signed_update_settings(self):
+        data = self.signer.config()
+        info = dict(CFBundleIdentifier=self.signer.BUNDLE_ID, CFBundleVersion=str(data['build']),
+                    CFBundleShortVersionString=data['version'], SUPublicEDKey=data['public_key'],
+                    SUEnableAutomaticChecks=True, SUVerifyUpdateBeforeExtraction=True,
+                    SUFeedURL=data['feed_base_url'] + '/macos-arm64.xml')
+        with tempfile.TemporaryDirectory() as temp, patch.object(self.signer, 'run') as run:
+            app = Path(temp)
+            path = app / 'Contents/Info.plist'
+            path.parent.mkdir()
+            run.return_value = 'Signature=adhoc\nIdentifier=com.clipboardnotes.app'
+            path.write_bytes(plistlib.dumps(info))
+            self.signer.verify_adhoc(app)
+            for field, value in [('CFBundleIdentifier', 'com.clipboardnotes.dev'),
+                                 ('SUFeedURL', ''), ('SUPublicEDKey', 'other'),
+                                 ('SUVerifyUpdateBeforeExtraction', False),
+                                 ('SUEnableAutomaticChecks', False), ('CFBundleVersion', '0')]:
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    path.write_bytes(plistlib.dumps({**info, field: value}))
+                    self.signer.verify_adhoc(app)
+            path.write_bytes(plistlib.dumps(info))
+            run.return_value = 'Identifier=com.clipboardnotes.app'
+            with self.assertRaisesRegex(ValueError, 'ad-hoc signature'):
+                self.signer.verify_adhoc(app)
 
     def test_temporary_search_entry_removed_on_signing_failure_without_losing_other_changes(self):
         with tempfile.TemporaryDirectory() as temp:

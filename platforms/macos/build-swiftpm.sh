@@ -18,9 +18,10 @@ MODE="${1:---community}"
 [[ $# -le 1 ]] || { echo "只接受一个构建模式" >&2; exit 1; }
 case "$MODE" in
     --community) python3 "$SIGNER" --check-config ;;
+    --adhoc) OUTPUT_APP="$SCRIPT_DIR/build/community/note-todo.app" ;;
     --trusted) : "${APPLE_SIGNING_IDENTITY:?Set a Developer ID Application identity}" ;;
     --development) OUTPUT_APP="$SCRIPT_DIR/build/note-todo-dev.app" ;;
-    *) echo "用法: build-swiftpm.sh [--community|--development|--trusted]" >&2; exit 1 ;;
+    *) echo "用法: build-swiftpm.sh [--community|--adhoc|--development|--trusted]" >&2; exit 1 ;;
 esac
 
 echo "=== note-todo macOS 构建（SwiftPM）==="
@@ -91,6 +92,7 @@ cp "$BINARY" "$APP_DIR/Contents/MacOS/ClipboardNotes"
 cp "$SCRIPT_DIR/ClipboardNotesApp/Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable ClipboardNotes" "$APP_DIR/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName note-todo" "$APP_DIR/Contents/Info.plist"
+chmod 644 "$APP_DIR/Contents/Info.plist"
 
 # Embed with symlinks and permissions intact; the updater must ship inside the app.
 mkdir -p "$APP_DIR/Contents/Frameworks"
@@ -101,11 +103,12 @@ cp "$PROJECT_ROOT/platforms/vendor/sparkle/LICENSE" "$APP_DIR/Contents/Resources
 # 复制 Rust 库（静态链接则不需要，但保留备用）
 # cp "$RUST_LIB" "$APP_DIR/Contents/Resources/"
 
-# 4. 日常安装与社区发行共用固定身份。临时开发包不能占用主应用标识。
+# 4. 无证书发行包独立输出，不替换日常安装或个人开发包。
 echo ""
 echo "[4/4] 签名..."
 case "$MODE" in
     --community) python3 "$SIGNER" --app "$APP_DIR" ;;
+    --adhoc) python3 "$SIGNER" --adhoc --app "$APP_DIR" ;;
     --trusted) python3 "$SIGNER" --app "$APP_DIR" --trusted ;;
     --development)
         plist="$APP_DIR/Contents/Info.plist"
@@ -125,6 +128,7 @@ case "$MODE" in
         ;;
 esac
 
+mkdir -p "$(dirname "$OUTPUT_APP")"
 if [[ -e "$OUTPUT_APP" ]]; then mv "$OUTPUT_APP" "$STAGE/previous.app"; fi
 if ! mv "$APP_DIR" "$OUTPUT_APP"; then
     if [[ -e "$STAGE/previous.app" ]]; then mv "$STAGE/previous.app" "$OUTPUT_APP"; fi

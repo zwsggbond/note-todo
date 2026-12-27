@@ -6,26 +6,33 @@ import subprocess
 import tempfile
 from pathlib import Path
 from configure import ROOT, config
-from sign_macos import verify_community
+from sign_macos import verify_adhoc, verify_community
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--community', action='store_true')
+    mode.add_argument('--adhoc', action='store_true')
     mode.add_argument('--trusted', action='store_true')
     args = parser.parse_args()
     data = config()
-    app = ROOT / 'platforms/macos/note-todo.app'
+    folder = ROOT / 'platforms/macos'
+    app = (folder / 'build/community' if args.adhoc else folder) / 'note-todo.app'
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
     if info['CFBundleVersion'] != str(data['build']) or info['CFBundleShortVersionString'] != data['version']:
         raise ValueError('Build the current app before packaging')
     if args.trusted:
         subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         subprocess.run(['spctl', '--assess', '--type', 'execute', str(app)], check=True)
+    elif args.adhoc:
+        verify_adhoc(app)
     else:
         verify_community(app)
-    arch = subprocess.check_output(['uname', '-m'], text=True).strip()
+    executable = app / 'Contents/MacOS' / info['CFBundleExecutable']
+    arch = subprocess.check_output(['lipo', '-archs', str(executable)], text=True).strip()
+    if arch not in ('arm64', 'x86_64'):
+        raise ValueError('Expected a single supported macOS architecture')
     output = ROOT / 'dist' / ('note-todo-' + data['version'] + '-macos-' + arch + '.pkg')
     output.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='note-todo-pkg-') as temp:
