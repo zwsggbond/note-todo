@@ -4,7 +4,7 @@
 
 ## 下载与校验
 
-[GitHub Releases](https://github.com/zwsggbond/note-todo/releases/tag/v0.0.1) 提供 Windows x64 的[便携 ZIP](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip)、[安装程序](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-setup.exe)和[校验清单](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/SHA256SUMS)。
+[Gitee 发行版](https://gitee.com/zwsdmy/note-todo/releases/tag/v0.0.1) 和 [GitHub Releases](https://github.com/zwsggbond/note-todo/releases/tag/v0.0.1) 提供 Windows x64 的[便携 ZIP](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip)、[安装程序](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-setup.exe)和[校验清单](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/SHA256SUMS)。
 
 macOS 当前提供源码构建，安装步骤见[项目首页](../../README.md#macos)。
 

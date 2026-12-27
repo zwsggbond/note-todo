@@ -7,7 +7,7 @@ import re
 import subprocess
 import urllib.request
 import xml.etree.ElementTree as ET
-from configure import ROOT, config, main as configure
+from configure import ROOT, VERSION_FILES, config, settings, main as configure
 
 
 def version_tuple(value):
@@ -37,14 +37,17 @@ def status(online=False):
               'working_tree_clean': not bool(git('status', '--porcelain')),
               'release_notes_exist': (ROOT / 'docs/release-notes' / (data['version'] + '.md')).is_file(),
               'bundles': [], 'missing_platforms': []}
-    from bundle import validate_bundle
+    from mirrors import checked_bundle
+    report['default_source'] = data['default_source']
+    report['sources'] = {k: config(k)['feed_base_url'] for k in data['sources']}
     platforms = set()
     for path in sorted((ROOT / 'dist').glob('*.json')):
         try:
-            metadata, _, _ = validate_bundle(path, data, report['commit'])
+            metadata, _, _ = checked_bundle(path, data)
             if metadata.get('purpose', 'update') == 'update':
                 platforms.add(metadata['platform'])
-            report['bundles'].append({'file': path.name, 'valid': True, 'platform': metadata['platform']})
+            report['bundles'].append({'file': path.name, 'valid': True, 'platform': metadata['platform'],
+                                      'source_commit': metadata['commit']})
         except Exception as error:
             report['bundles'].append({'file': path.name, 'valid': False, 'reason': str(error)})
     if 'windows' not in platforms:
@@ -53,39 +56,38 @@ def status(online=False):
         report['missing_platforms'].append('macos (at least one architecture)')
     report['note'] = 'Package validity does not prove installation/upgrade runtime acceptance.'
     if online:
-        if data.get('release_backend') == 'rustfs':
-            pointer_url = data['feed_base_url'].rsplit('/', 1)[0] + '/stable.json'
-            try:
-                with urllib.request.urlopen(pointer_url, timeout=20) as response:
-                    report['online_channel'] = json.load(response)
-            except Exception as error:
-                report['online_channel'] = {'error': str(error)}
         report['online_feeds'] = {}
-        for platform in ('macos-arm64', 'macos-x86_64', 'windows'):
-            try:
-                with urllib.request.urlopen(data['feed_base_url'] + '/' + platform + '.xml', timeout=20) as response:
-                    root = ET.fromstring(response.read())
-                report['online_feeds'][platform] = [v.text for v in root.findall(
-                    './channel/item/{http://www.andymatuschak.org/xml-namespaces/sparkle}version')]
-            except Exception as error:
-                report['online_feeds'][platform] = {'error': str(error)}
+        for name, base in report['sources'].items():
+            results = report['online_feeds'][name] = {}
+            for platform in ('macos-arm64', 'macos-x86_64', 'windows'):
+                try:
+                    with urllib.request.urlopen(base + '/' + platform + '.xml', timeout=20) as response:
+                        raw = response.read()
+                    if raw != (ROOT / data['sources'][name]['directory'] / (platform + '.xml')).read_bytes():
+                        raise ValueError('Remote feed differs from repository')
+                    root = ET.fromstring(raw)
+                    results[platform] = [v.text for v in root.findall(
+                        './channel/item/{http://www.andymatuschak.org/xml-namespaces/sparkle}version')]
+                except Exception as error:
+                    results[platform] = {'error': str(error)}
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
 def prepare_version(version, build=None):
-    data = next_config(config(), version, build)
+    data = next_config(settings(), version, build)
     notes = ROOT / 'docs/release-notes' / (version + '.md')
     if notes.exists() or git('tag', '--list', 'v' + version):
         raise ValueError('Version notes or local tag already exist; inspect before reusing')
     paths = [ROOT / 'scripts/release/config.json',
              ROOT / 'platforms/macos/ClipboardNotesApp/Resources/Info.plist',
              ROOT / 'platforms/windows/src/update_config.h']
+    paths.extend(ROOT / name for name in VERSION_FILES)
     originals = {p: p.read_bytes() for p in paths}
-    template = (ROOT / 'docs/release-notes/TEMPLATE.md').read_text()
+    template = (ROOT / 'docs/release-notes/TEMPLATE.md').read_text(encoding='utf-8')
     try:
         paths[0].write_text(json.dumps(data, indent=2) + '\n')
         configure()
-        notes.write_text(template.replace('<version>', version))
+        notes.write_text(template.replace('<version>', version), encoding='utf-8')
     except Exception:
         for path, contents in originals.items():
             path.write_bytes(contents)

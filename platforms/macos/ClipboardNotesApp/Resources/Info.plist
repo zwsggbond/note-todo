@@ -43,6 +43,6 @@
 	<key>SUVerifyUpdateBeforeExtraction</key>
 	<true/>
 	<key>ReleaseNotesURL</key>
-	<string>https://gitee.com/zwsdmy/note-todo/blob/community/docs/release-notes/README.md</string>
+	<string>https://gitee.com/zwsdmy/note-todo/releases</string>
 </dict>
 </plist>

@@ -10,18 +10,18 @@ WIN = ROOT / "platforms/windows/src"
 
 class MacParity(unittest.TestCase):
     def test_panel_pin_is_temporary_and_owned_by_the_presentation(self):
-        panel = (MAC / "NotchPanel.swift").read_text()
-        content = (MAC / "NotchContentViewController.swift").read_text()
-        source = (WIN / "main.cpp").read_text()
+        panel = (MAC / "NotchPanel.swift").read_text(encoding="utf-8")
+        content = (MAC / "NotchContentViewController.swift").read_text(encoding="utf-8")
+        source = (WIN / "main.cpp").read_text(encoding="utf-8")
         self.assertIn('private(set) var isPinned = false', panel)
         self.assertIn('updateUIActive = false, pinned = false', source)
-        for settings_view in [(MAC / 'SettingsView.swift').read_text(), source.split('void App::buildSettings()')[1].split('void App::layoutSettings()')[0]]:
+        for settings_view in [(MAC / 'SettingsView.swift').read_text(encoding="utf-8"), source.split('void App::buildSettings()')[1].split('void App::layoutSettings()')[0]]:
             self.assertNotIn('主面板始终置顶', settings_view)
         helper = source.split('void App::applyPanelLevel()')[1].split('\n}')[0]
         self.assertIn('pinned && !updateUIActive', helper)
         self.assertNotIn('settings.alwaysOnTop', helper)
         self.assertNotIn('AppSettings.shared.panelAlwaysOnTop', panel)
-        self.assertIn('!panel.allowsAutomaticHide', (ROOT / 'platforms/macos/Tests/PanelPresentationChecks.swift').read_text())
+        self.assertIn('!panel.allowsAutomaticHide', (ROOT / 'platforms/macos/Tests/PanelPresentationChecks.swift').read_text(encoding="utf-8"))
         self.assertIn('performDrag(with: event)', content)
         self.assertIn('app->pinned && !app->inSettings', source)
         self.assertIn('return HTCAPTION', source)
@@ -33,15 +33,15 @@ class MacParity(unittest.TestCase):
         self.assertIn('SetWindowPos(quick, HWND_TOPMOST', source)
 
     def test_editable_delay_contract(self):
-        swift = (MAC / 'Settings.swift').read_text()
-        settings = (WIN / 'settings.h').read_text()
-        source = (WIN / 'main.cpp').read_text()
+        swift = (MAC / 'Settings.swift').read_text(encoding="utf-8")
+        settings = (WIN / 'settings.h').read_text(encoding="utf-8")
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         self.assertIn('minimumPanelDelay = 0.0', swift)
         self.assertIn('maximumPanelDelay = 10.0', swift)
         self.assertIn('revealDelay = 180, hideDelay = 300', settings)
         for key, default in [('RevealDelay', 180), ('HideDelay', 300)]:
             self.assertIn(f'get(L"{key}", {default}), 0, 10000)', settings)
-        self.assertIn('stepper.increment = 0.05', (MAC / 'SettingsView.swift').read_text())
+        self.assertIn('stepper.increment = 0.05', (MAC / 'SettingsView.swift').read_text(encoding="utf-8"))
         for label in ('展开延迟', '收起延迟'):
             self.assertIn(f'delayControl(L"{label}"', source)
         delay = source.split('auto delayControl =')[1].split('int hoverControlsStart')[0]
@@ -58,8 +58,8 @@ class MacParity(unittest.TestCase):
         self.assertIn('EN_KILLFOCUS', proc)
 
     def test_updater_temporarily_suppresses_panel_level(self):
-        updater = (WIN / 'updater.h').read_text()
-        source = (WIN / 'main.cpp').read_text()
+        updater = (WIN / 'updater.h').read_text(encoding="utf-8")
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         self.assertIn('win_sparkle_set_did_find_update_callback', updater)
         self.assertIn('win_sparkle_set_update_dismissed_callback', updater)
         self.assertIn('SendMessageTimeoutW(target, Lifecycle', updater)
@@ -75,7 +75,7 @@ class MacParity(unittest.TestCase):
             self.assertIn(message, ui_test)
 
     def test_delay_spin_preserves_win32_arrow_direction(self):
-        source = (WIN / 'main.cpp').read_text()
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         delay = source.split('auto delayControl =')[1].split('int hoverControlsStart')[0]
         self.assertIn('UDM_SETRANGE32, 0, 10000', delay)
         # UDN_DELTAPOS defines positive deltas for Up and negative for Down.
@@ -89,7 +89,7 @@ class MacParity(unittest.TestCase):
         self.assertIn('Delay down arrow did not decrease by 0.05 seconds', ui_test)
 
     def test_updater_lifecycle_notifications_share_synchronous_ordering(self):
-        updater = (WIN / 'updater.h').read_text()
+        updater = (WIN / 'updater.h').read_text(encoding="utf-8")
         for callback, event in [('found', 'Found'), ('notFound', 'NotFound'), ('error', 'Error'),
                                 ('cancelled', 'Cancelled'), ('dismissed', 'Dismissed')]:
             self.assertTrue(f'inline void __cdecl {callback}()' in updater, f'Missing {callback} lifecycle callback')
@@ -99,12 +99,12 @@ class MacParity(unittest.TestCase):
         self.assertIn('SendMessageTimeoutW', notify)
         self.assertIn('SMTO_ABORTIFHUNG | SMTO_BLOCK, 5000', notify)
         self.assertIn('PostMessageW(target, Lifecycle, 0, 0)', notify)
-        source = (WIN / 'main.cpp').read_text().split('void runUITest(')[1]
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8").split('void runUITest(')[1]
         self.assertIn('Old checking dismissal released the found update gate', source)
         self.assertIn('Update dismissal did not restore topmost preference', source)
 
     def test_update_checks_are_host_scheduled_single_flight(self):
-        updater = (WIN / 'updater.h').read_text()
+        updater = (WIN / 'updater.h').read_text(encoding="utf-8")
         automatic_values = re.findall(r'win_sparkle_set_automatic_check_for_updates\(([^)]+)\)', updater)
         self.assertEqual(automatic_values, ['0'])
         self.assertLess(updater.index('win_sparkle_set_automatic_check_for_updates(0)'),
@@ -114,13 +114,13 @@ class MacParity(unittest.TestCase):
         self.assertIn('win_sparkle_get_last_check_time()', updater)
         self.assertIn('begin(Event::AutoBegin)', updater)
         self.assertIn('win_sparkle_check_update_without_ui()', updater)
-        source = (WIN / 'main.cpp').read_text()
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         self.assertIn('UpdateTimer = 8', source)
         self.assertIn('SetTimer(state.window, UpdateTimer, 60 * 60 * 1000', source)
         self.assertIn('if (!app->testing) updates::tick(app->settings.updateChecks)', source)
 
     def test_update_events_survive_failed_wakeups(self):
-        updater = (WIN / 'updater.h').read_text()
+        updater = (WIN / 'updater.h').read_text(encoding="utf-8")
         self.assertTrue('pending.push(event, generation)' in updater, 'SDK events must persist before sending a wakeup')
         notify = updater.split('inline void notify(')[1].split('inline bool begin(')[0]
         self.assertLess(notify.index('pending.epoch()'), notify.index('owner.load()'))
@@ -133,7 +133,7 @@ class MacParity(unittest.TestCase):
         self.assertIn('pending.wait(ticket', notify)
         begin = updater.split('inline bool begin(')[1].split('inline int __cdecl canShutdown')[0]
         self.assertIn('SendMessageW(target, Lifecycle, static_cast<WPARAM>(event), 1)', begin)
-        source = (WIN / 'main.cpp').read_text()
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         handler = source.split('case updates::Lifecycle:')[1].split('case updates::Resume:')[0]
         self.assertLess(handler.index('updates::transport().pending.drain()'), handler.index('if (b)'))
         self.assertIn('transition(static_cast<update_lifecycle::Event>(a))', handler)
@@ -145,7 +145,7 @@ class MacParity(unittest.TestCase):
         self.assertLess(stop.index('detach()'), stop.index('win_sparkle_cleanup()'))
 
     def test_update_transport_outlives_cpp_static_destruction(self):
-        updater = (WIN / 'updater.h').read_text()
+        updater = (WIN / 'updater.h').read_text(encoding="utf-8")
         self.assertNotRegex(updater, r'inline\s+(?:update_lifecycle::PendingEvents\s+pending|std::atomic<HWND>\s+owner)')
         self.assertIn('struct Transport', updater)
         self.assertIn('inline Transport &transport()', updater)
@@ -153,11 +153,11 @@ class MacParity(unittest.TestCase):
         self.assertIn('does not join', updater)
         self.assertNotIn('delete instance', updater)
         self.assertNotRegex(updater, r'inline\s+std::wstring\s+installDirectory')
-        main = (WIN / 'main.cpp').read_text()
+        main = (WIN / 'main.cpp').read_text(encoding="utf-8")
         self.assertNotRegex(main, r'updates::(?:owner|pending)\b')
 
     def test_delay_enter_uses_the_real_message_preprocessor(self):
-        source = (WIN / 'main.cpp').read_text()
+        source = (WIN / 'main.cpp').read_text(encoding="utf-8")
         self.assertIn('settingsFields.clear()', source)
         self.assertIn('settingsFields.push_back(field)', source)
         self.assertIn('bool App::commitSettingsEnter(', source)
@@ -171,24 +171,24 @@ class MacParity(unittest.TestCase):
         self.assertIn('Delay Enter consumed IME/modifier/non-target input', source)
 
     def test_reveal_positions_match_mac(self):
-        swift = (MAC / "Settings.swift").read_text().split("enum RevealPosition")[1].split("/// 应用设置")[0]
+        swift = (MAC / "Settings.swift").read_text(encoding="utf-8").split("enum RevealPosition")[1].split("/// 应用设置")[0]
         expected = [(float(x), 1 - float(y)) for x, y in
                     re.findall(r"CGPoint\(x: ([0-9.]+), y: ([0-9.]+)\)", swift)]
         actual = [(float(x), float(y)) for x, y in
-                  re.findall(r"\{([0-9.]+),\s*([0-9.]+)\}", (WIN / "reveal_geometry.h").read_text())]
+                  re.findall(r"\{([0-9.]+),\s*([0-9.]+)\}", (WIN / "reveal_geometry.h").read_text(encoding="utf-8"))]
         self.assertEqual(len(expected), 9)
         self.assertEqual(actual, expected)
         labels = re.findall(r'"([^"\n]+)"', swift.split("var title: String")[1].split("var anchor:")[0])
-        windows = re.split(r'combo\(\s*L"唤起位置"', (WIN / "main.cpp").read_text())[1].split('settings.revealPosition')[0]
+        windows = re.split(r'combo\(\s*L"唤起位置"', (WIN / "main.cpp").read_text(encoding="utf-8"))[1].split('settings.revealPosition')[0]
         self.assertEqual(re.findall(r'L"([^"\n]+)"', windows), labels[:8])
-        fixed = re.split(r'combo\(\s*L"固定位置"', (WIN / "main.cpp").read_text())[1].split('settings.fixedPosition')[0]
+        fixed = re.split(r'combo\(\s*L"固定位置"', (WIN / "main.cpp").read_text(encoding="utf-8"))[1].split('settings.fixedPosition')[0]
         self.assertEqual(re.findall(r'L"([^"\n]+)"', fixed), labels)
 
     def test_display_modes_and_defaults_match(self):
-        swift = (MAC / "Settings.swift").read_text()
-        windows = (WIN / "settings.h").read_text()
+        swift = (MAC / "Settings.swift").read_text(encoding="utf-8")
+        windows = (WIN / "settings.h").read_text(encoding="utf-8")
         labels = re.findall(r'"([^"\n]+)"', swift.split('enum PanelDisplayMode')[1].split('/// Stable')[0])
-        combo = (WIN / "main.cpp").read_text().split('combo(L"展示方式"')[1].split('static_cast<int>')[0]
+        combo = (WIN / "main.cpp").read_text(encoding="utf-8").split('combo(L"展示方式"')[1].split('static_cast<int>')[0]
         self.assertEqual(re.findall(r'L"([^"\n]+)"', combo), labels)
         self.assertIn('as? Bool ?? true', swift.split('var topRevealEnabled')[1])
         self.assertIn('topReveal = get(L"TopReveal", 1)', windows)
@@ -196,17 +196,17 @@ class MacParity(unittest.TestCase):
         self.assertIn('get(L"FixedPosition", 8)', windows)
 
     def test_all_twelve_palettes_match_mac_in_order(self):
-        source = (MAC / "Theme.swift").read_text()
+        source = (MAC / "Theme.swift").read_text(encoding="utf-8")
         expected = [re.findall(r"0x[0-9A-F]{6}", row)
                     for row in re.findall(r"return ThemePalette\(([^)]+)\)", source)]
         actual = [re.findall(r"0x[0-9A-F]{6}", row)
-                  for row in re.findall(r"\{(0x[^}]+)\}", (WIN / "theme.h").read_text())]
+                  for row in re.findall(r"\{(0x[^}]+)\}", (WIN / "theme.h").read_text(encoding="utf-8"))]
         self.assertEqual(len(expected), 12)
         self.assertEqual(actual, expected)
 
     def test_sky_tint_matches_both_appearances(self):
-        mac = (MAC / "Theme.swift").read_text()
-        win = (WIN / "theme.h").read_text()
+        mac = (MAC / "Theme.swift").read_text(encoding="utf-8")
+        win = (WIN / "theme.h").read_text(encoding="utf-8")
         for style in ("light", "dark"):
             source = mac.split(f"static let {style} = image([")[1].split("])")[0]
             native = win.split(f"sky{style.title()}")[1].split("}};")[0]
@@ -216,29 +216,29 @@ class MacParity(unittest.TestCase):
 
     def test_paper_names_and_tints_match_mac_and_storage(self):
         expected = re.findall(r'\("([a-z]+)", "([^"]+)", color\(hex: (0x[0-9A-F]{6})\)\)',
-                              (MAC / "Theme.swift").read_text())
-        actual = re.findall(r'\{"([a-z]+)", L"([^"]+)", (0x[0-9A-F]{6})\}', (WIN / "main.cpp").read_text())
-        validation = (ROOT / "core/src/storage.rs").read_text().split("matches!(color,", 1)[1].split(")", 1)[0]
+                              (MAC / "Theme.swift").read_text(encoding="utf-8"))
+        actual = re.findall(r'\{"([a-z]+)", L"([^"]+)", (0x[0-9A-F]{6})\}', (WIN / "main.cpp").read_text(encoding="utf-8"))
+        validation = (ROOT / "core/src/storage.rs").read_text(encoding="utf-8").split("matches!(color,", 1)[1].split(")", 1)[0]
         self.assertEqual(len(expected), 4)
         self.assertEqual(actual, expected)
         self.assertEqual({key for key, _, _ in expected}, set(re.findall(r'"([a-z]+)"', validation)))
 
     def test_history_scopes_and_card_spacing(self):
-        header = (WIN / "theme.h").read_text()
-        theme = (MAC / "Theme.swift").read_text()
+        header = (WIN / "theme.h").read_text(encoding="utf-8")
+        theme = (MAC / "Theme.swift").read_text(encoding="utf-8")
         for name in ("cardGap", "pageInset", "controlRadius"):
             expected = re.search(rf"{name}: CGFloat = (\d+)", theme)[1]
             self.assertEqual(re.search(rf"{name} = (\d+)", header)[1], expected)
-        swift = (MAC / "RustCore.swift").read_text()
-        win = (WIN / "main.cpp").read_text()
+        swift = (MAC / "RustCore.swift").read_text(encoding="utf-8")
+        win = (WIN / "main.cpp").read_text(encoding="utf-8")
         for name in ("cbn_visit_history", "cbn_visit_unstarred", "cbn_visit_favorites"):
             self.assertIn(name + "(", swift)
             self.assertIn(name + "(", win)
         self.assertNotIn("cbn_visit_history(", win.split("bool App::loadEntries(")[1].split("void App::rebuildCards")[0])
 
     def test_note_actions_and_glass_settings(self):
-        win = (WIN / "main.cpp").read_text()
-        mac = (MAC / "NotchContentViewController.swift").read_text()
+        win = (WIN / "main.cpp").read_text(encoding="utf-8")
+        mac = (MAC / "NotchContentViewController.swift").read_text(encoding="utf-8")
         menu = mac.split("func makeColorMenu()")[1].split("return menu")[0]
         context = win.split("case WM_CONTEXTMENU: {")[1].split("case WM_NCDESTROY:")[0]
         mac_card = mac.split("class NoteCardView:")[1].split("private func actionButton")[0]
@@ -249,27 +249,27 @@ class MacParity(unittest.TestCase):
         self.assertIn("Theme.noteColors", menu)
         self.assertIn("papers[i].name", context)
         self.assertIn("!trackingCardMenu", win)
-        self.assertIn("!trackingNoteMenu", (MAC / "NotchPanel.swift").read_text())
-        self.assertIn("ThemeStyle.allCases.enumerated()", (MAC / "SettingsView.swift").read_text())
+        self.assertIn("!trackingNoteMenu", (MAC / "NotchPanel.swift").read_text(encoding="utf-8"))
+        self.assertIn("ThemeStyle.allCases.enumerated()", (MAC / "SettingsView.swift").read_text(encoding="utf-8"))
         self.assertIn("std::size(visual::themeNames)", win)
 
     def test_presets_match_mac(self):
         expected = re.findall(r'\("(?:简约|标准|舒适|宽大|最大)", (\d+), (\d+)\)',
-                              (MAC / "SettingsView.swift").read_text())
-        actual = re.findall(r"\{(\d+),\s*(\d+)\}", (WIN / "theme.h").read_text())
+                              (MAC / "SettingsView.swift").read_text(encoding="utf-8"))
+        actual = re.findall(r"\{(\d+),\s*(\d+)\}", (WIN / "theme.h").read_text(encoding="utf-8"))
         self.assertEqual(len(expected), 5)
         self.assertEqual(actual, expected)
 
     def test_default_panel_dimensions_and_radii(self):
-        settings = (MAC / "Settings.swift").read_text()
-        header = (WIN / "theme.h").read_text()
+        settings = (MAC / "Settings.swift").read_text(encoding="utf-8")
+        header = (WIN / "theme.h").read_text(encoding="utf-8")
         for name in ("Width", "Height"):
             expected = re.search(r"var notePanel" + name + r".*?else \{ return (\d+) \}", settings, re.S)[1]
             actual = re.search(r"panel" + name + r" = (\d+)", header)[1]
             self.assertEqual(actual, expected)
-        expected = re.search(r"radiusItem: CGFloat = (\d+)", (MAC / "Theme.swift").read_text())[1]
+        expected = re.search(r"radiusItem: CGFloat = (\d+)", (MAC / "Theme.swift").read_text(encoding="utf-8"))[1]
         self.assertEqual(re.search(r"cardRadius = (\d+)", header)[1], expected)
-        radius = re.search(r"panelRadius: CGFloat = (\d+)", (MAC / "Theme.swift").read_text())[1]
+        radius = re.search(r"panelRadius: CGFloat = (\d+)", (MAC / "Theme.swift").read_text(encoding="utf-8"))[1]
         self.assertIn("panelRadius = " + radius, header)
 
 

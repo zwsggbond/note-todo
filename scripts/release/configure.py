@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def https_url(value):
     parsed = urlsplit(value)
-    if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
-            or parsed.query or parsed.fragment):
+    if (parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None or parsed.password is not None
+            or parsed.query or parsed.fragment or '\\' in value or any(c.isspace() for c in value)
+            or any(part in ('.', '..') for part in parsed.path.split('/'))):
         raise ValueError('An HTTPS URL without credentials, query or fragment is required')
     return value.rstrip('/')
 
@@ -27,24 +28,73 @@ def artifact_url(data, filename, purpose='update'):
 def gitea_artifact_url(data, filename):
     return data['repository_url'] + '/releases/download/v' + data['version'] + '/' + quote(filename, safe='')
 
-def config():
-    data = json.loads((ROOT / 'scripts/release/config.json').read_text())
+CONFIG_PATH = ROOT / 'scripts/release/config.json'
+VERSION_FILES = ('core/Cargo.toml', 'core/Cargo.lock', 'platforms/windows/app.manifest',
+                 'browser-extension/manifest.json')
+
+
+def settings():
+    return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+
+
+def source_config(data, name):
+    """Resolve a named repository without persisting derived URLs in config.json."""
+    sources = data['sources']
+    if name not in sources or data['default_source'] not in sources:
+        raise ValueError('Unknown update source')
+    directories = set()
+    for key, entry in sources.items():
+        folder = entry['directory']
+        if (not re.fullmatch(r'[a-z][a-z0-9_-]*', key)
+                or not re.fullmatch(r'updates(?:/[a-z][a-z0-9_-]*)?', folder)
+                or folder.casefold() in directories):
+            raise ValueError('Invalid or duplicate update source directory')
+        directories.add(folder.casefold())
+        https_url(entry['repository_url'])
+        https_url(entry['raw_root'])
+    source = sources[name]
+    repo = https_url(source['repository_url'])
+    return dict(data, release_backend=name, repository_url=repo,
+                repository=urlsplit(repo).path.strip('/'),
+                feed_base_url=https_url(source['raw_root']) + '/' + source['directory'],
+                download_base_url=repo + '/releases/download', releases_url=repo + '/releases')
+
+
+def config(source=None):
+    data = settings()
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', data['version']):
         raise ValueError('version must be major.minor.patch')
     if isinstance(data['build'], bool) or not isinstance(data['build'], int) or data['build'] < 1:
         raise ValueError('build must be a positive integer, increasing for every release')
     if len(base64.b64decode(data['public_key'], validate=True)) != 32:
         raise ValueError('Configure a 32-byte Ed25519 public key before building')
-    for field in ('feed_base_url', 'download_base_url', 'repository_url', 'releases_url'):
-        https_url(data[field])
-    if data.get('manual_download_base_url'):
-        https_url(data['manual_download_base_url'])
-        if data['manual_download_base_url'] != data['repository_url'] + '/releases/download':
-            raise ValueError('Manual downloads must use this repository Gitea Releases')
-    return data
+    return source_config(data, data['default_source'] if source is None else source)
+
+
+def sync_versions(version):
+    # Only change the workspace package, never the locked third-party dependencies.
+    patterns = (
+        (r'(\[package\]\s+name = "clipboard-notes-core"\s+version = ")[^"]+', version),
+        (r'(name = "clipboard-notes-core"\s+version = ")[^"]+', version),
+        (r'(<assemblyIdentity version=")[^"]+', version + '.0'),
+        (r'("version"\s*:\s*")[^"]+', version),
+    )
+    changes = {}
+    for rel, (pattern, value) in zip(VERSION_FILES, patterns):
+        path = ROOT / rel
+        text = path.read_text(encoding='utf-8')
+        updated, count = re.subn(pattern, lambda m: m[1] + value, text)
+        if count != 1:
+            raise ValueError('Expected one version in ' + rel)
+        if text != updated:
+            changes[path] = updated
+    for path, updated in changes.items():
+        path.write_text(updated, encoding='utf-8')
+
 
 def main():
     data = config()
+    sync_versions(data["version"])
     p = ROOT / 'platforms/macos/ClipboardNotesApp/Resources/Info.plist'
     info = plistlib.loads(p.read_bytes())
     info.update(CFBundleShortVersionString=data['version'], CFBundleVersion=str(data['build']),

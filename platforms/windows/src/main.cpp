@@ -3005,6 +3005,8 @@ void runUITest(App &state, const std::filesystem::path &output) {
         }
     }
     state.settings.displayMode = reveal::DisplayMode::Edge;
+    // Test startup disables edge reveal. Enable it before simulating a hover.
+    state.settings.topReveal = true;
     state.fixedMonitor = nullptr;
     state.show(true, false);
     RECT revealFrame{};

@@ -1,6 +1,6 @@
 [package]
 name = "clipboard-notes-core"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "note-todo core library - Rust shared core for macOS and Windows"
 license = "MIT"

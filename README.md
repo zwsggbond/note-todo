@@ -19,12 +19,12 @@ note-todo 是面向 **macOS 和 Windows** 的本地便签与剪贴板工具。�
 
 | 平台 | 获取方式 | 使用说明 |
 |---|---|---|
-| Windows x64 | [便携 ZIP](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip) · [安装程序](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-setup.exe) | 便携版需解压到可写目录，保留 WinSparkle.dll 和 ocr 目录，运行 ClipboardNotes.exe |
+| Windows x64 | [Gitee 便携 ZIP](https://gitee.com/zwsdmy/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip) · [GitHub 便携 ZIP](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-portable.zip) · [安装程序](https://github.com/zwsggbond/note-todo/releases/download/v0.0.1/note-todo-0.0.1-windows-x64-setup.exe) | 便携版需解压到可写目录，保留 WinSparkle.dll 和 ocr 目录，运行 ClipboardNotes.exe |
 | macOS | [从源码构建](#macos) | 当前未提供签名安装包，源码版通过重新编译更新 |
 
-[GitHub 发行页](https://github.com/zwsggbond/note-todo/releases/tag/v0.0.1) · [SHA-256 校验值](docs/release-notes/README.md)
+[Gitee 下载](https://gitee.com/zwsdmy/note-todo/releases/tag/v0.0.1) · [GitHub 发行页](https://github.com/zwsggbond/note-todo/releases/tag/v0.0.1) · [SHA-256 校验值](docs/release-notes/README.md)
 
-首次安装 Windows 便携版时请解压完整目录。已有版本的用户请先备份数据，退出旧程序，保留数据库和路径配置。旧系列不会自动切换到 0.0.1。
+首次安装 Windows 便携版时请解压完整目录。已有版本的用户请先备份数据，退出旧程序，保留数据库和路径配置。旧发行包已撤回，请手动安装 0.0.1。
 
 ## 看图上手
 
@@ -126,7 +126,7 @@ Mac 调用系统内置的 Vision，Windows 随包提供 RapidOcrOnnx 和中英�
 
 - **数据在本机**：便签、剪贴板历史和图片本地保存，当前没有云同步或账号服务。备份或迁移前，请先确认设置中显示的实际数据路径。
 - **采集由你决定**：剪贴板历史可能包含敏感内容，可暂停采集或清理历史；分享截图和日志前请检查其中的内容。
-- **更新可控制**：Windows 发行版默认每天从 Gitee 的 community 分支检查新版，可在设置中关闭自动检查，也可随时手动“检查更新”。更新包使用 Ed25519 验签，客户端不包含发布令牌或签名私钥。
+- **更新可控制**：Windows 发行版默认每天从 Gitee 检查新版，构建时也可在[仓库配置](scripts/release/README.md)中选择 GitHub，可在设置中关闭自动检查，也可随时手动“检查更新”。更新包使用 Ed25519 验签，客户端不包含发布令牌或签名私钥。
 
 ## 从源码构建
 

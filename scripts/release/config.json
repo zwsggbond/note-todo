@@ -1,12 +1,19 @@
 {
   "version": "0.0.1",
   "build": 20012,
-  "repository": "zwsggbond/note-todo",
-  "repository_url": "https://github.com/zwsggbond/note-todo",
-  "release_backend": "github",
-  "feed_base_url": "https://gitee.com/zwsdmy/note-todo/raw/community/updates",
-  "download_base_url": "https://github.com/zwsggbond/note-todo/releases/download",
-  "releases_url": "https://gitee.com/zwsdmy/note-todo/blob/community/docs/release-notes/README.md",
+  "default_source": "gitee",
+  "sources": {
+    "gitee": {
+      "repository_url": "https://gitee.com/zwsdmy/note-todo",
+      "raw_root": "https://gitee.com/zwsdmy/note-todo/raw/community",
+      "directory": "updates"
+    },
+    "github": {
+      "repository_url": "https://github.com/zwsggbond/note-todo",
+      "raw_root": "https://raw.githubusercontent.com/zwsggbond/note-todo/main",
+      "directory": "updates/github"
+    }
+  },
   "public_key": "GVP812aiFh2Z92AkLPSrgxwH2RMKrNcefcjgeQRR4Xs=",
   "macos_community_certificate_sha1": "2688303F3642060F11D570F36C4C948B06825EF6"
 }

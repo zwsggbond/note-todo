@@ -44,7 +44,7 @@ def make_feed(data, platform, artifact=None, url=None, key=None, notes=''):
         # Keep release notes in the system browser; no embedded browser engine.
         ET.SubElement(item, 'link').text = (
             data['repository_url'] + '/releases/tag/v' + data['version']
-            if data.get('release_backend') == 'github' else release_url(data) + '/index.html'
+            if 'sources' in data or data.get('release_backend') == 'github' else release_url(data) + '/index.html'
         )
         ET.SubElement(item, '{' + NS + '}version').text = str(data['build'])
         ET.SubElement(item, '{' + NS + '}shortVersionString').text = data['version']
