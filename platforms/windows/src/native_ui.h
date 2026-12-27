@@ -8,6 +8,7 @@
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <functional>
+#include <objidl.h>
 #include <gdiplus.h>
 #include <map>
 #include <memory>
